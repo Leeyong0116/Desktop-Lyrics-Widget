@@ -13,6 +13,8 @@ pub struct WidgetSettings {
     pub font_scale: f64,
     pub show_translation: bool,
     pub aura_intensity: f64,
+    #[serde(default)]
+    pub album_bg: bool,
     pub show_in_taskbar: bool,
     pub x: Option<i32>,
     pub y: Option<i32>,
@@ -32,6 +34,7 @@ impl Default for WidgetSettings {
             font_scale: 1.0,
             show_translation: true,
             aura_intensity: 0.78,
+            album_bg: false,
             show_in_taskbar: false,
             x: None,
             y: None,

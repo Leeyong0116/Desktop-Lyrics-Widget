@@ -26,6 +26,7 @@ struct WindowConfigPayload {
     font_scale: f64,
     show_translation: bool,
     aura_intensity: f64,
+    album_bg: bool,
 }
 
 impl From<&WidgetSettings> for WindowConfigPayload {
@@ -38,6 +39,7 @@ impl From<&WidgetSettings> for WindowConfigPayload {
             font_scale: s.font_scale,
             show_translation: s.show_translation,
             aura_intensity: s.aura_intensity,
+            album_bg: s.album_bg,
         }
     }
 }
@@ -57,6 +59,7 @@ struct SettingsPatch {
     font_scale: Option<f64>,
     show_translation: Option<bool>,
     aura_intensity: Option<f64>,
+    album_bg: Option<bool>,
 }
 
 struct AppState {
@@ -454,6 +457,9 @@ fn update_settings(
         }
         if let Some(v) = patch.aura_intensity {
             s.aura_intensity = v.clamp(0.0, 1.0);
+        }
+        if let Some(v) = patch.album_bg {
+            s.album_bg = v;
         }
         save_settings(&s);
         WindowConfigPayload::from(&*s)

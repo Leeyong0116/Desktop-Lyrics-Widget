@@ -6,7 +6,7 @@ A featherlight, always-on-top **Liquid Glass** desktop floating lyrics widget fo
 - **Single-File Native Rust Binary**: ~5.2 MB standalone `.exe` (`WebView2Loader` embedded inside — zero external `.dll` files required), ~25–35 MB RAM, near-0% CPU.
 - **Zero-Setup Local Detection**: Reads Spotify Desktop (and browser media) directly via Windows WinRT `GlobalSystemMediaTransportControlsSessionManager` + Win32 fallback — no Spotify Developer account or OAuth needed.
 - **5-Stage Synced Lyrics Engine**: Automatically fetches time-synced LRC (and word-level enhanced LRC + bilingual subtitles) from LRCLIB with local LRU disk caching.
-- **Liquid Glass Interface**: Translucent frosted glass, specular Fresnel rim lighting, cursor-tracking light sheen, and living ambient color aura extracted from your current song's album art.
+- **Liquid Glass & Full-Width Album Backdrop**: Translucent frosted glass, specular Fresnel rim lighting, cursor-tracking light sheen, living ambient color aura, and a **one-click full-width HD album cover background** (click the album photo anytime to toggle).
 - **Responsive Freeform Resizing & 3 Layouts**:
   - Drag any of the 8 edges/corners to resize smoothly with fluid `@container` typography scaling (and double-click the bottom-right grip to reset size).
   - **Mini Pill (`pill`)**: Ultra-compact 1-line floating capsule.

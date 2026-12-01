@@ -11,6 +11,7 @@
   // DOM Elements
   const root = document.getElementById('widget-root');
   const glassShell = document.getElementById('glass-shell');
+  const albumBgImg = document.getElementById('album-bg-img');
   const unlockBadge = document.getElementById('unlock-badge');
 
   // Pill Mode DOM
@@ -18,6 +19,7 @@
   const pillArtImg = document.getElementById('pill-art-img');
   const pillArtFallback = document.getElementById('pill-art-fallback');
   const pillEq = document.getElementById('pill-eq');
+  const pillPlayBtn = document.getElementById('pill-play-btn');
   const pillPlayIcon = document.getElementById('pill-play-icon');
   const pillCurrentLine = document.getElementById('pill-current-line');
   const pillSubLine = document.getElementById('pill-sub-line');
@@ -30,7 +32,6 @@
   const cardArtBtn = document.getElementById('card-art-btn');
   const cardArtImg = document.getElementById('card-art-img');
   const cardArtFallback = document.getElementById('card-art-fallback');
-  const cardArtPlayIcon = document.getElementById('card-art-play-icon');
   const trackTitleEl = document.getElementById('track-title');
   const trackArtistEl = document.getElementById('track-artist');
   const liveEq = document.getElementById('live-eq');
@@ -92,6 +93,7 @@
     fontScale: 1.0,
     showTranslation: true,
     auraIntensity: 0.78,
+    albumBg: false,
   };
 
   let media = {
@@ -116,6 +118,8 @@
 
   let activeIndex = -1;
   let lastArtSrc = '';
+  let lastHdArtKey = '';
+  let hdArtUrl = '';
   let userScrollUntil = 0;
   let expandedNodes = [];
 
@@ -159,6 +163,7 @@
     root.classList.remove('mode-pill', 'mode-compact', 'mode-expanded');
     root.classList.add(`mode-${config.mode}`);
     root.classList.toggle('is-locked', Boolean(config.locked));
+    root.classList.toggle('has-album-bg', Boolean(config.albumBg));
 
     document.documentElement.style.setProperty('--glass-alpha', String(config.glassOpacity));
     document.documentElement.style.setProperty('--font-scale', String(config.fontScale));
@@ -241,6 +246,35 @@
     document.documentElement.style.setProperty('--aura-3', '52, 211, 153');
   }
 
+  function maybeUpgradeHdCover(artist, title) {
+    if (!title || media.isDemo) return;
+    const key = `${artist}::${title}`.toLowerCase();
+    if (key === lastHdArtKey) return;
+    lastHdArtKey = key;
+    hdArtUrl = '';
+
+    const q = encodeURIComponent(`${artist || ''} ${title}`.trim());
+    fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=2`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!json || !Array.isArray(json.results) || !json.results[0]) return;
+        if (`${media.artist}::${media.title}`.toLowerCase() !== key) return;
+        const url = (json.results[0].artworkUrl100 || '').replace('100x100bb', '800x800bb');
+        if (url) {
+          const preload = new Image();
+          preload.onload = () => {
+            if (`${media.artist}::${media.title}`.toLowerCase() === key) {
+              hdArtUrl = url;
+              albumBgImg.src = url;
+              albumBgImg.classList.remove('hidden');
+            }
+          };
+          preload.src = url;
+        }
+      })
+      .catch(() => {});
+  }
+
   // ================= MEDIA SNAPSHOT UPDATES =================
   function applyMediaSnapshot(snap) {
     if (!snap) return;
@@ -253,7 +287,6 @@
 
     const playSvg = media.isPlaying ? PAUSE_SVG : PLAY_SVG;
     headerPlayIcon.innerHTML = playSvg;
-    cardArtPlayIcon.innerHTML = playSvg;
     pillPlayIcon.innerHTML = playSvg;
 
     liveEq.classList.toggle('paused', !media.isPlaying || !media.active);
@@ -270,17 +303,28 @@
       cardArtFallback.classList.remove('hidden');
       pillArtImg.classList.add('hidden');
       pillArtFallback.classList.remove('hidden');
+      albumBgImg.classList.add('hidden');
+      lastHdArtKey = '';
+      hdArtUrl = '';
       pillCurrentLine.textContent = 'Waiting for Spotify…';
       pillSubLine.textContent = 'Play any song to sync lyrics automatically';
       resetDefaultAura();
     } else {
       trackTitleEl.textContent = media.title || 'Unknown Track';
       trackArtistEl.textContent = media.artist || 'Spotify';
+      const curKey = `${media.artist}::${media.title}`.toLowerCase();
 
       if (media.thumbnail) {
         if (cardArtImg.getAttribute('src') !== media.thumbnail) {
           cardArtImg.src = media.thumbnail;
           pillArtImg.src = media.thumbnail;
+        }
+        if (curKey !== lastHdArtKey || !hdArtUrl) {
+          if (albumBgImg.getAttribute('src') !== media.thumbnail) {
+            albumBgImg.src = media.thumbnail;
+          }
+          albumBgImg.classList.remove('hidden');
+          maybeUpgradeHdCover(media.artist, media.title);
         }
         cardArtImg.classList.remove('hidden');
         cardArtFallback.classList.add('hidden');
@@ -292,6 +336,10 @@
         cardArtFallback.classList.remove('hidden');
         pillArtImg.classList.add('hidden');
         pillArtFallback.classList.remove('hidden');
+        if (curKey !== lastHdArtKey) {
+          albumBgImg.classList.add('hidden');
+          maybeUpgradeHdCover(media.artist, media.title);
+        }
       }
     }
 
@@ -660,14 +708,23 @@
     ro.observe(expandedStage);
   }
 
-  // Transport & Mode Controls
+  // Transport & Album Background Toggle Controls
   const togglePlay = (e) => {
     e.stopPropagation();
     invoke('media_command', { cmd: 'playpause' });
   };
   playpauseBtn.addEventListener('click', togglePlay);
-  cardArtBtn.addEventListener('click', togglePlay);
-  pillArtBtn.addEventListener('click', togglePlay);
+  if (pillPlayBtn) pillPlayBtn.addEventListener('click', togglePlay);
+
+  const toggleAlbumBackground = (e) => {
+    e.stopPropagation();
+    const nextVal = !config.albumBg;
+    config.albumBg = nextVal;
+    root.classList.toggle('has-album-bg', nextVal);
+    invoke('update_settings', { patch: { albumBg: nextVal } }).then(applyConfig);
+  };
+  cardArtBtn.addEventListener('click', toggleAlbumBackground);
+  pillArtBtn.addEventListener('click', toggleAlbumBackground);
 
   prevBtn.addEventListener('click', () => invoke('media_command', { cmd: 'prev' }));
   nextBtn.addEventListener('click', () => invoke('media_command', { cmd: 'next' }));

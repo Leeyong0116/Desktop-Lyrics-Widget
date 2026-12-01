@@ -484,7 +484,7 @@ fn fetch_itunes_artwork(http: &Client, artist: &str, title: &str) -> Option<Stri
             .first()?
             .get("artworkUrl100")?
             .as_str()?;
-        Some(url.replace("100x100bb", "300x300bb"))
+        Some(url.replace("100x100bb", "600x600bb"))
     })
 }
 
