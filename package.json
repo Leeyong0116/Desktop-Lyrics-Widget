@@ -1,0 +1,10 @@
+{
+  "name": "spotify-liquid-lyrics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight Rust + Tauri v2 Liquid Glass floating Spotify lyrics widget for Windows",
+  "scripts": {
+    "build": "cargo build --manifest-path src-tauri/Cargo.toml --release --features custom-protocol",
+    "dev": "cargo run --manifest-path src-tauri/Cargo.toml --features custom-protocol"
+  }
+}

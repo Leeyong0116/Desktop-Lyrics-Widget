@@ -1,0 +1,12 @@
+# Rust / Tauri build artifacts
+/src-tauri/target/
+/src-tauri/gen/
+**/*.rs.bk
+*.old.*
+
+# Node / Editor
+/node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Liquid Lyrics</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle SVG Liquid Refraction Filter for Glass Specular Distortion -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="widget-root" class="widget-root mode-compact">
+    <div id="glass-shell" class="glass-shell" data-draggable="true">
+      <!-- Dynamic Living Album-Art Aura Layer -->
+      <div class="aura-chamber" aria-hidden="true">
+        <div class="aura-orb orb-1"></div>
+        <div class="aura-orb orb-2"></div>
+        <div class="aura-orb orb-3"></div>
+      </div>
+
+      <!-- Liquid Glass Fresnel Sheen & Specular Rim -->
+      <div class="glass-sheen" aria-hidden="true"></div>
+      <div class="glass-rim" aria-hidden="true"></div>
+
+      <!-- 8-Direction Interactive Edge & Corner Resize Handles -->
+      <div class="resize-handle rz-n no-drag" data-resize="n"></div>
+      <div class="resize-handle rz-s no-drag" data-resize="s"></div>
+      <div class="resize-handle rz-e no-drag" data-resize="e"></div>
+      <div class="resize-handle rz-w no-drag" data-resize="w"></div>
+      <div class="resize-handle rz-nw no-drag" data-resize="nw"></div>
+      <div class="resize-handle rz-ne no-drag" data-resize="ne"></div>
+      <div class="resize-handle rz-sw no-drag" data-resize="sw"></div>
+      <div class="resize-handle rz-se no-drag" data-resize="se" title="Drag to resize · Double-click to reset size">
+        <svg class="resize-grip-svg" viewBox="0 0 16 16" width="12" height="12" fill="none">
+          <path d="M13 5.5C13 9.642 9.642 13 5.5 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M13 9.5C13 11.433 11.433 13 9.5 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Smart Unlock Pill (Only visible when Click-Through Ghost Mode is active) -->
+      <button id="unlock-badge" class="unlock-badge" title="Unlock Click-Through (Alt+Shift+L)">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span class="unlock-label">Locked · Unlock</span>
+      </button>
+
+      <!-- ================= MINI PILL LAYOUT (1-Line Mode) ================= -->
+      <div id="pill-layout" class="pill-layout">
+        <button id="pill-art-btn" class="pill-art-wrap no-drag" title="Play / Pause">
+          <img id="pill-art-img" class="art-img hidden" alt="" />
+          <div id="pill-art-fallback" class="art-fallback">
+            <div class="eq-bars" id="pill-eq">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="art-play-overlay">
+            <svg id="pill-play-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </div>
+        </button>
+
+        <div class="pill-lyric-viewport" data-draggable="true">
+          <div id="pill-lyric-stage" class="pill-lyric-stage">
+            <div id="pill-current-line" class="pill-line active">Waiting for Spotify…</div>
+            <div id="pill-sub-line" class="pill-sub">Play any song to see live lyrics</div>
+          </div>
+        </div>
+
+        <div class="pill-actions no-drag">
+          <button id="pill-demo-btn" class="chip-btn" title="Preview Live Demo">Demo</button>
+          <button id="pill-mode-btn" class="icon-btn" title="Expand to 3-Line Card (Alt+Shift+M)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+          <button id="pill-lock-btn" class="icon-btn" title="Lock Click-Through (Alt+Shift+L)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pill-progress-track">
+          <div id="pill-progress-fill" class="pill-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- ================= CARD & EXPANDED LAYOUT ================= -->
+      <div id="card-layout" class="card-layout">
+        <!-- Top Header Bar -->
+        <header class="card-header" data-draggable="true">
+          <div class="track-meta" data-draggable="true">
+            <div class="card-art-wrap no-drag" id="card-art-btn" title="Play / Pause">
+              <img id="card-art-img" class="art-img hidden" alt="" />
+              <div id="card-art-fallback" class="art-fallback">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+              </div>
+              <div class="art-play-overlay">
+                <svg id="card-art-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </div>
+            </div>
+
+            <div class="track-titles" data-draggable="true">
+              <div class="title-row" data-draggable="true">
+                <span id="track-title" class="track-title" data-draggable="true">Waiting for Spotify</span>
+                <div id="live-eq" class="eq-bars mini paused" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="artist-row" data-draggable="true">
+                <span id="track-artist" class="track-artist" data-draggable="true">Play any song on Spotify Desktop</span>
+                <span id="offset-pill" class="offset-indicator hidden">0.0s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hover Control Strip -->
+          <div class="header-controls no-drag">
+            <button id="prev-btn" class="icon-btn sm" title="Previous Track">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.2"></line>
+              </svg>
+            </button>
+            <button id="playpause-btn" class="icon-btn sm" title="Play / Pause">
+              <svg id="header-play-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+            </button>
+            <button id="next-btn" class="icon-btn sm" title="Next Track">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.2"></line>
+              </svg>
+            </button>
+
+            <span class="ctrl-divider"></span>
+
+            <button id="mode-btn" class="icon-btn sm" title="Switch Size: Pill / 3-Line / Full (Alt+Shift+M)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </button>
+
+            <button id="settings-btn" class="icon-btn sm" title="Glass & Timing Settings">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+            </button>
+
+            <button id="pin-btn" class="icon-btn sm active" title="Pin Always on Top">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 17v5"></path>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"></path>
+              </svg>
+            </button>
+
+            <button id="lock-btn" class="icon-btn sm" title="Click-Through Ghost Mode (Alt+Shift+L)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+            </button>
+
+            <button id="close-btn" class="icon-btn sm danger" title="Hide to Tray (Right-click to Quit)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Popover Glass Settings Drawer -->
+        <div id="settings-popover" class="settings-popover no-drag hidden">
+          <div class="settings-row">
+            <span class="settings-label">Size Mode</span>
+            <div class="seg-group">
+              <button class="seg-btn" data-mode="pill">Pill</button>
+              <button class="seg-btn active" data-mode="compact">3-Line</button>
+              <button class="seg-btn" data-mode="expanded">Full</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-label">Sync Offset</span>
+            <div class="offset-controls">
+              <button id="offset-minus" class="mini-pill-btn" title="Lyrics earlier (-0.2s)">-0.2s</button>
+              <button id="offset-reset" class="mini-pill-btn mono" title="Click to reset">0.0s</button>
+              <button id="offset-plus" class="mini-pill-btn" title="Lyrics later (+0.2s)">+0.2s</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-label">Glass Tint</span>
+            <input id="opacity-slider" type="range" min="14" max="86" value="42" class="glass-slider" />
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-label">Lyric Size</span>
+            <input id="scale-slider" type="range" min="85" max="130" value="100" class="glass-slider" />
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-label">Color Aura</span>
+            <input id="aura-slider" type="range" min="0" max="100" value="78" class="glass-slider" />
+          </div>
+
+          <div class="settings-footer">
+            <button id="refresh-lyrics-btn" class="mini-pill-btn">Reload</button>
+            <button id="reset-size-btn" class="mini-pill-btn" title="Reset current mode to default size">Reset Size</button>
+            <button id="demo-toggle-btn" class="mini-pill-btn accent">Demo</button>
+            <button id="quit-btn" class="mini-pill-btn danger-text">Quit</button>
+          </div>
+        </div>
+
+        <!-- Main Lyrics Stage -->
+        <main id="lyrics-main" class="lyrics-main" data-draggable="true">
+          <!-- Idle / Loading / Not-Found Empty State -->
+          <div id="state-overlay" class="state-overlay" data-draggable="true">
+            <div id="state-message" class="state-message" data-draggable="true">
+              Open Spotify and play any song — lyrics sync automatically.
+            </div>
+            <div class="state-actions no-drag">
+              <button id="idle-demo-btn" class="glass-cta-btn">
+                <span>Preview Live Demo</span>
+              </button>
+              <button id="idle-retry-btn" class="glass-cta-btn subtle hidden">
+                <span>Retry Search</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Line Compact Focus Stage -->
+          <div id="compact-stage" class="compact-stage hidden" data-draggable="true">
+            <div id="compact-prev" class="compact-slot slot-prev no-drag" title="Click to jump back"></div>
+            <div id="compact-active" class="compact-slot slot-active" data-draggable="true"></div>
+            <div id="compact-next" class="compact-slot slot-next no-drag" title="Click to jump ahead"></div>
+          </div>
+
+          <!-- Full Scrollable Expanded Stage -->
+          <div id="expanded-stage" class="expanded-stage no-drag hidden">
+            <div id="expanded-list" class="expanded-list"></div>
+            <button id="resume-sync-btn" class="resume-sync-btn hidden">Resume Live Sync</button>
+          </div>
+        </main>
+
+        <!-- Interactive Liquid Progress Scrubber -->
+        <footer class="progress-footer no-drag" id="progress-scrubber" title="Click to seek">
+          <div class="scrubber-track">
+            <div id="scrubber-fill" class="scrubber-fill"></div>
+          </div>
+          <div class="scrubber-times">
+            <span id="time-cur">0:00</span>
+            <span id="lyrics-badge" class="lyrics-badge">LOCAL SMTC</span>
+            <span id="time-dur">0:00</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen Canvas for Dynamic Album-Art Aura Color Extraction -->
+  <canvas id="palette-canvas" width="24" height="24" class="hidden"></canvas>
+
+  <script src="./app.js"></script>
+</body>
+</html>
